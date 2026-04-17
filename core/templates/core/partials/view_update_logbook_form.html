@@ -1,0 +1,63 @@
+<div id="modalHTMX" _="on closemodalHTMX add .closing then wait for animationend then remove me" class="text-dark">
+	<div class="modal-underlay" _="on click trigger closemodalHTMX"></div>
+	<div class="modal-content">
+		<h2 class="fs-5">View | Update Logbook</h1>
+            <hr>
+
+            <form method="POST" action="{% url 'core:edit_logbook' logbook_id=logbook_entry.id %}"" class="text-dark mt-2 p-2">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Service Location</label>
+                    <input type="text" name="service_location" class="form-control" value="{{ logbook_entry.service_location|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Entry Date</label>
+                    <input type="text" name="hq_country" class="form-control" value="{{ logbook_entry.entry_date|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Subject</label>
+                    <input type="text" name="subject" class="form-control" value="{{ logbook_entry.subject|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Entry</label>
+                    <textarea class="form-control" name="entry" value="{{ logbook_entry.entry|default_if_none:"" }}" rows="7" autocomplete="off">{{ logbook_entry.entry }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Author</label>
+                    <input type="text" name="author" class="form-control" value="{{ logbook_entry.author|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Private</label>
+                    <input type="text" name="private" class="form-control" value="{{ logbook_entry.private|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Keywords Found</label>
+                    <input type="text" name="keywords_found" class="form-control" value="{{ logbook_entry.keywords_found|default_if_none:''|join:', ' }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <input type="text" name="category" class="form-control" value="{{ logbook_entry.category|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Severity</label>
+                    <input type="text" name="severity" class="form-control" value="{{ logbook_entry.severity|default_if_none:"" }}" autocomplete="off">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm">Update</button>
+            </form>
+
+            <div class="modal-footer d-flex align-items-center justify-content-evenly">
+                <button _="on click trigger closemodalHTMX" class="btn btn-outline-primary btn-sm">Close</button>
+            </div>
+
+	</div>
+</div>

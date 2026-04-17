@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+
+{% block title %}<title>Analytics - {{ project.name }}</title>{% endblock %}
+
+{% block custom_css %}
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'analytics/css/overview.css' %}?version={{ APP_VERSION }}">
+{% endblock %}
+
+{% block custom_head %}
+{% load static %}
+<script src="{% static 'core/js/plotly-2.26.0.min.js' %}?version={{ APP_VERSION }}" charset="utf-8"></script>
+{% endblock %}
+
+
+{% block side_nav_items %}
+<div class="mb-3">
+    <a class="nav-link dropdown-toggle p-2" data-bs-toggle="collapse" href="#homeCollapse" role="button"> Home </a>
+    <div class="collapse show" id="homeCollapse">
+        <ul class="nav flex-column ms-3">
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:render_index' %}">Projects</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:render_rules_page' %}">Rules</a></li>
+        </ul>
+    </div>
+</div>
+
+<hr>
+
+{% include "analytics/partials/analytics_sidebar.html" %}
+
+{% endblock %}
+
+
+{% block main_content %}
+<div class="container">
+
+    <div class="row p-2 text-center">
+        <h1 class="fs-2">Logbook Analysis Dashboard</h1>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 mt-5">
+        <div class="col">
+            <div class="rounded p-3 h-100 text-center bg-dark">
+                <p class="text-muted small mb-2 text-uppercase fw-semibold">Total</p>
+                <h1 class="display-6 fw-bold mb-0">{{ total_logbook_count }}</h1>
+            </div>
+        </div>
+        {% for item in overview_data %}
+            <div class="col">
+                <div class="rounded p-3 h-100 text-center {{ item.severity_css_class }}">
+                    <p class="small mb-2 text-uppercase fw-semibold">{{ item.category_display }}</p>
+                    <h1 class="display-6 {{ v.bootstrap_class }} fw-bold mb-0">{{ item.count }}</h1>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}

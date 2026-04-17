@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% block title %}<title>Dashboard</title>{% endblock %}
+
+
+{% block custom_head %}
+{% load static %}
+<script src="{% static 'core/js/plotly-2.26.0.min.js' %}?version={{ APP_VERSION }}" charset="utf-8"></script>
+{% endblock %}
+
+
+<!-- side navigation -->
+{% block side_nav_items %}
+    <div class="mb-3">
+        <a class="nav-link dropdown-toggle p-2" data-bs-toggle="collapse" href="#homeCollapse" role="button"> Home </a>
+        <div class="collapse show" id="homeCollapse">
+            <ul class="nav flex-column ms-3">
+                <li class="nav-item"><a class="nav-link active-link" href="{% url 'core:render_index' %}">Projects</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'core:render_rules_page' %}">Rules</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <hr>
+{% endblock %}
+
+
+<!-- main page content -->
+{% block main_content %}
+
+<div class="container p-2">
+
+    <div class="row p-2 mt-2">
+        <div class="col">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                data-bs-target="#addNewProjectModal">Add New Project</button>
+        </div>
+    </div>
+
+    {% include "core/partials/upload_dataset_modal.html" %}
+
+    <div class="row row-cols-1 row-cols-md-2 g-4 mt-5">
+        {% for ep in existing_projects %}
+        <div class="col" id="project-{{ ep.projectID }}">
+            <div class="card bg-dark h-100 d-flex flex-column">
+                <div class="card-body text-light d-flex flex-column">
+
+                    <div class="row">
+                        <div class="col-8">
+                            <h1 class="card-title fs-5 fw-bold">{{ ep.name }}</h1>
+                        </div>
+                        <div class="col text-end">
+                            <p class="text-light"> {{ ep.logbook_count }} records</p>
+                        </div>
+                    </div>
+                    <p class="card-text pt-2 pb-2">{{ ep.description|default_if_none:"Description not added" }}</p>
+                    <div class="mt-auto d-flex justify-content-between">
+                        <a href="{% url 'core:render_project_logbooks' project_id=ep.projectID %}" class="btn btn-sm btn-outline-primary">Open</a>
+                        <a class="btn btn-sm btn-outline-danger"
+                            hx-delete="{% url 'core:delete_project' project_id=ep.projectID %}"
+                            hx-target="#project-{{ ep.projectID }}" hx-confirm="Are you sure - delete project?"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+
+</div>
+
+{% endblock %}

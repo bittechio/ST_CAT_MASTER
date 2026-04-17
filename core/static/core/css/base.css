@@ -1,0 +1,140 @@
+.scrollable-content {
+    height: calc(100vh - 60px);
+    /* adjust the height based on the top navbar */
+    overflow-y: auto;
+}
+
+.list-group-item-light {
+    font-size: 14px;
+    text-align: left;
+}
+
+html,
+body {
+    font-family: 'Inter', sans-serif;
+    /* font-family: 'Rubik', sans-serif; */
+    background-color: #17191a;
+    color: #fcfcfc;
+}
+
+.list-group-item {
+    background-color: #17191a;
+    color: #fcfcfc;
+    border-bottom: 1px solid #222629;
+}
+
+.list-group-item:hover {
+    color: #00c6a9;
+    background-color: #17191a;
+}
+
+.navbar{
+    padding: 14px;
+    border-bottom: 2px solid #252728;
+}
+
+.sidebar-heading{
+    border-bottom: 2px solid #252728;
+}
+
+.nav-link {
+    color: #fcfcfc;
+}
+
+.nav-link:hover {
+    color: #00c6a9;
+}
+
+.sidebar-wrapper {
+    border-right: 2px solid #222629;
+}
+
+.active-link{
+    color: #00c6a9;
+}
+
+/* common container style */
+.container {
+    padding: 2%;
+    margin-top: 1vh;
+}
+
+th {
+    font-size: medium;
+    color: #d9d9d9;
+    padding: 2%;
+}
+
+td {
+    font-size: medium;
+    padding: 3%;
+    margin-top: 5%;
+    /* color: #00c6a9; */
+    color: #d9d9d9;
+}
+
+.textarea-notes{
+    color: #d9d9d9;
+    background-color: #17191a;
+    border: 1px solid #555;
+}
+
+a {
+    cursor: pointer;
+}
+
+
+/* top navigation dropdown */
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    z-index: 1;
+}
+
+.dropdown-content a {
+    color: black;
+    display: block;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+
+/* scrollbar */
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #888;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* django messages */
+.dj-message-error {
+    background-color: #dc3545;
+    font-weight: bold;
+}
+
+.dj-message-success {
+    background-color: #198754;
+    font-weight: bold;
+}

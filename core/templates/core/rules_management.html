@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+
+{% block title %}<title>Rules</title>{% endblock %}
+
+{% block custom_css %}
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'core/css/custom_modal.css' %}?version={{ APP_VERSION }}">
+{% endblock %}
+
+
+{% block side_nav_items %}
+<div class="mb-3">
+    <a class="nav-link dropdown-toggle p-2" data-bs-toggle="collapse" href="#homeCollapse" role="button"> Home </a>
+    <div class="collapse show" id="homeCollapse">
+        <ul class="nav flex-column ms-3">
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:render_index' %}">Projects</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:render_rules_page' %}">Rules</a></li>
+        </ul>
+    </div>
+</div>
+
+<hr>
+{% endblock %}
+
+
+{% block main_content %}
+
+
+<div class="container">
+
+    <div class="row p-2">
+
+        <div class="col">
+
+            <!-- add new trigger modal -->
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                data-bs-target="#addNewRuleModal">
+                Add New Rule
+            </button>
+        </div>
+
+
+        <div class="row p-5">
+            <table class="table">
+                <thead>
+                    <tr class="p-2">
+                        <th scope="col">#</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Phrases</th>
+                        <th scope="col">Update</th>
+                        <th scope="col">Delete</th>
+                    </tr>
+                </thead>
+
+                <tbody hx-target="closest tr" hx-swap="outerHTML">
+                    {% for i_rule in current_rules %}
+                    <tr class="p-2">
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ i_rule.category }}</td>
+                        <td>{{ i_rule.severity|default_if_none:"" }}</td>
+                        <td>{{ i_rule.phrases|join:", "}}</td>
+
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning" hx-get="{% url 'core:render_update_rule_form' rule_id=i_rule.id %}" hx-target="body"
+                                hx-swap="beforeend">Update</button>
+                        </td>
+
+                        <td>
+                            <a class="btn btn-sm btn-outline-danger" hx-delete="{% url 'core:delete_rule' rule_id=i_rule.id %}" hx-target="closest tr"
+                                hx-confirm="Are you sure - detete rule?"
+                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- modal to add new entity -->
+    <div class="modal fade" id="addNewRuleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark">Add new Rule</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form method="POST" action="{% url 'core:add_new_rule' %}" class="text-dark">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <input type="text" name="category" class="form-control" placeholder="Category"
+                                autocomplete="off" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="text" name="severity" class="form-control" placeholder="Severity"
+                                autocomplete="off" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="text" name="phrases" class="form-control"
+                                placeholder="Phrases. Use comma (,) to separate multiple" autocomplete="off" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-sm">Submit</button>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+{% endblock %}

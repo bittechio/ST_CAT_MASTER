@@ -1,0 +1,22 @@
+.severity_high{
+    background-color: #dc3545;
+}
+
+.severity_medium{
+    background-color: #ffc107;
+
+}
+
+.severity_low{
+    background-color: #fd7e14;
+
+}
+
+.severity_positive{
+    background-color: #198754 ;
+
+}
+
+.severity_normal{
+    background-color: #0d6efd;
+}

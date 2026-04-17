@@ -1,0 +1,47 @@
+<!-- modal to create new project -->
+<div class="modal fade" id="addNewProjectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark" id="exampleModalLabel">Create new project</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" action="{% url 'core:upload_new_project' %}" class="text-dark" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label for="project_name" class="form-label">Project name*</label>
+                        <input type="text" id="project_name" name="project_name"
+                            class="form-control form-control-sm" autocomplete="off"
+                            required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="project_description" class="form-label">Description</label>
+                        <input type="text" id="project_description" name="project_description"
+                            class="form-control form-control-sm"  autocomplete="off">
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="uploaded_file" class="form-label">Upload Dataset*</label>
+                        <input class="form-control form-control-sm validate" id="uploaded_file" name="uploaded_file" type="file"
+                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" required">
+                        <div class="form-text">
+                            Acceptable formats: xls, xlsx, and csv.
+                            <br>
+                            Accepted columns: Service Location, Entry Date, Subject, Entry, Author, Private
+                            <br>
+                        </div>
+                    </div>
+
+                    <div class="col d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-sm">Create</button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

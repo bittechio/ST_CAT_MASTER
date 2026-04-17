@@ -1,0 +1,202 @@
+{% extends 'core/base.html' %}
+
+{% block title %}<title>Logbook - {{ project.name }}</title>{% endblock %}
+
+{% block custom_css %}
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'core/css/custom_modal.css' %}?version={{ APP_VERSION }}">
+{% endblock %}
+
+
+{% block side_nav_items %}
+
+<div class="mb-3">
+    <a class="nav-link dropdown-toggle p-2" data-bs-toggle="collapse" href="#homeCollapse" role="button"> Home </a>
+    <div class="collapse show" id="homeCollapse">
+        <ul class="nav flex-column ms-3">
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:render_index' %}">Projects</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'core:render_rules_page' %}">Rules</a></li>
+        </ul>
+    </div>
+</div>
+
+<hr>
+
+{% endblock %}
+
+
+{% block main_content %}
+
+<div class="container">
+
+    <div class="row p-2">
+
+        <div class="col">
+            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBottom">Toggle Search</button>
+            <a href="{% url 'core:apply_rules' project_id=current_project_id %}" class="btn btn-outline-success btn-sm">Apply Rules</a>
+            <a href="{% url 'analytics:render_project_analytics' project_id=current_project_id %}" class="btn btn-outline-danger btn-sm" target="_blank">Analytics</a>
+
+            <div class="dropdown">
+              <a class="btn btn-sm btn-outline-warning dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Download
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'core:export_logbooks' project_id=current_project_id export_scope='all' %}">All records</a></li>
+                <li><a class="dropdown-item" href="{% url 'core:export_logbooks' project_id=current_project_id export_scope='flagged' %}">Flagged records</a></li>
+              </ul>
+            </div>
+        </div>
+
+        <div class="col">
+            {% load custom_pagination %}
+
+            <ul class="pagination float-end pagination-sm">
+                {% if page_obj.has_previous %}
+
+                    <li class="page-item">
+                        <a href="?{% url_pagination page=1 %}" class="page-link">« First</a>
+                    </li>
+
+                    <li class="page-item">
+                        <a href="?{% url_pagination page=page_obj.previous_page_number %}" class="page-link">Previous</a>
+                    </li>
+                    {% endif %}
+
+                <li class="page-item"><a class="page-link active" href="#">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</a></li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% url_pagination page=page_obj.next_page_number %}">Next</a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link" href="?{% url_pagination page=page_obj.paginator.num_pages %}">Last »</a>
+                    </li>
+                {% endif %}
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="row p-5">
+        <table class="table">
+            <thead>
+                <tr class="p-2">
+                    <th scope="col">#</th>
+                    <th scope="col">Service Location</th>
+                    <th scope="col">Entry Date</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Entry</th>
+                    <th scope="col">Author</th>
+                    <th scope="col">Private</th>
+                    <th scope="col">Keywords Found</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Severity</th>
+                    <th scope="col">View</th>
+                </tr>
+            </thead>
+
+            <tbody hx-target="closest tr" hx-swap="outerHTML">
+                {% for i_record in page_obj %}
+                <tr class="p-2">
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ i_record.service_location|default_if_none:"" }}</td>
+                    <td>{{ i_record.entry_date|default_if_none:"" }}</td>
+                    <td>{{ i_record.subject|default_if_none:"" }}</td>
+                    <td>{{ i_record.entry|default_if_none:""|truncatewords:10 }}</td>
+                    <td>{{ i_record.author|default_if_none:"" }}</td>
+                    <td>{{ i_record.private|default_if_none:"" }}</td>
+                    <td>{{ i_record.keywords_found|default_if_none:""|join:", " }}</td>
+                    <td>{{ i_record.category|default_if_none:"" }}</td>
+                    <td>{{ i_record.severity|default_if_none:"" }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-success" hx-get="{% url 'core:render_update_logbook_form' project_id=current_project_id logbook_id=i_record.id %}" hx-target="body" hx-swap="beforeend">View</button>
+                    </td>
+
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- off canvas for search -->
+    <div class="offcanvas offcanvas-bottom" tabindex="-1" id="offcanvasBottom">
+        <div class="offcanvas-header">
+            <h1 class="offcanvas-title fs-6" id="offcanvasBottomLabel">Advanced Search</h1>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+                aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body small">
+
+            <div class="row">
+
+                <form action="{% url 'core:advanced_search' %}" method="GET">
+
+                    <div class="row">
+
+                        <input type="number" name="project_id" value="{{ current_project_id }}" hidden>
+
+                        <div class="col-12 col-md-6 col-lg-3 mb-3">
+                            <label for="search_by" class="form-label text-dark">Search By</label>
+                            <select class="form-select form-select-sm" id="search_by" name="search_by" required>
+                                <option value="service_location">Service Location</option>
+                                <option value="subject">Subject</option>
+                                <option value="entry">Entry</option>
+                                <option value="author">Author</option>
+                                <option value="category">Category</option>
+                                <option value="severity">Severity</option>
+                                <option value="keywords_found">Keywords Found</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-12 col-md-6 col-lg-3 mb-3">
+                            <label for="search_term" class="form-label text-dark">Search Term</label>
+                            <input type="text" class="form-control form-control-sm" id="search_term" placeholder="Search Term" name="search_term" autocomplete="off">
+                        </div>
+
+
+                        <div class="col-12 col-md-6 col-lg-3 mb-3">
+                            <label for="sort_by" class="form-label text-dark">Sort By</label>
+                            <select class="form-select form-select-sm" id="sort_by" name="sort_by">
+                                <option value="num_keywords_found"># Keywords Found</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-12 col-md-6 col-lg-3 mb-3">
+                            <label for="sort_order" class="form-label text-dark">Sort Order</label>
+                            <select class="form-select form-select-sm" id="sort_order" name="sort_order">
+                                <option value="ascending">Ascending</option>
+                                <option value="descending" selected>Descending</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-12 d-flex justify-content-center">
+                            <button class="btn btn-primary btn-sm mt-2" type="submit">Search</button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+
+            <hr>
+
+        </div>
+
+        <!-- end of offcanvas -->
+    </div>
+
+
+
+</div>
+
+
+{% endblock %}
